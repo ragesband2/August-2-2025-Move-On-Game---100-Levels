@@ -1,0 +1,1705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Move On Game - 100 Levels</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #333;
+        }
+
+        .game-container {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            width: 90%;
+            max-width: 800px;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-header {
+            margin-bottom: 30px;
+        }
+
+        .game-title {
+            font-size: 2.5rem;
+            color: #764ba2;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .level-indicator {
+            font-size: 1.5rem;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .score-container {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+            color: #555;
+        }
+
+        .question-container {
+            background-color: #f9f9f9;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .question {
+            font-size: 1.5rem;
+            margin-bottom: 25px;
+            color: #333;
+            line-height: 1.4;
+        }
+
+        .options-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+        }
+
+        .option {
+            background-color: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 15px 20px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .option:hover {
+            background-color: #5a67d8;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .option.correct {
+            background-color: #48bb78;
+            animation: pulse 0.5s;
+        }
+
+        .option.incorrect {
+            background-color: #f56565;
+            animation: shake 0.5s;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .feedback {
+            margin-top: 20px;
+            font-size: 1.2rem;
+            min-height: 30px;
+            font-weight: bold;
+        }
+
+        .next-button {
+            background-color: #764ba2;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+            display: none;
+        }
+
+        .next-button:hover {
+            background-color: #6a4190;
+            transform: translateY(-2px);
+        }
+
+        .next-button.show {
+            display: inline-block;
+        }
+
+        .game-over {
+            display: none;
+            text-align: center;
+        }
+
+        .game-over h2 {
+            font-size: 2rem;
+            color: #764ba2;
+            margin-bottom: 20px;
+        }
+
+        .restart-button {
+            background-color: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .restart-button:hover {
+            background-color: #5a67d8;
+            transform: translateY(-2px);
+        }
+
+        .sound-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background-color: #667eea;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .sound-toggle:hover {
+            background-color: #5a67d8;
+        }
+
+        .ai-voice-indicator {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            font-size: 0.9rem;
+            color: #764ba2;
+            display: flex;
+            align-items: center;
+        }
+
+        .ai-voice-indicator.active {
+            color: #48bb78;
+        }
+
+        .ai-voice-indicator.active::after {
+            content: "";
+            width: 8px;
+            height: 8px;
+            background-color: #48bb78;
+            border-radius: 50%;
+            display: inline-block;
+            margin-left: 5px;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        @media (max-width: 600px) {
+            .game-title {
+                font-size: 2rem;
+            }
+            
+            .question {
+                font-size: 1.2rem;
+            }
+            
+            .options-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <button class="sound-toggle" id="soundToggle">🔊</button>
+        <div class="ai-voice-indicator" id="aiVoiceIndicator">AI Voice</div>
+        
+        <div class="game-header">
+            <h1 class="game-title">Move On Game</h1>
+            <div class="level-indicator">Level <span id="currentLevel">1</span> of 100</div>
+            <div class="score-container">
+                <div>Score: <span id="score">0</span></div>
+                <div>Lives: <span id="lives">3</span></div>
+            </div>
+        </div>
+        
+        <div class="game-content" id="gameContent">
+            <div class="question-container">
+                <div class="question" id="question"></div>
+                <div class="options-container" id="optionsContainer"></div>
+                <div class="feedback" id="feedback"></div>
+                <button class="next-button" id="nextButton">Next Level</button>
+            </div>
+        </div>
+        
+        <div class="game-over" id="gameOver">
+            <h2>Game Over!</h2>
+            <p>Your final score: <span id="finalScore">0</span></p>
+            <p>You reached level: <span id="finalLevel">1</span></p>
+            <button class="restart-button" id="restartButton">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        // Game data with 100 levels
+        const gameData = [
+            // Level 1
+            {
+                question: "You just broke up with your partner. What's the first step to moving on?",
+                options: [
+                    "Stalk their social media to see what they're doing",
+                    "Accept the reality of the situation",
+                    "Immediately start dating someone new",
+                    "Pretend everything is fine"
+                ],
+                correctAnswer: 1,
+                feedback: "Accepting reality is the first step to healing and moving on."
+            },
+            // Level 2
+            {
+                question: "Your ex keeps texting you. What should you do?",
+                options: [
+                    "Reply immediately and continue the conversation",
+                    "Block them and focus on yourself",
+                    "Text them back only when you're lonely",
+                    "Ask them if they want to get back together"
+                ],
+                correctAnswer: 1,
+                feedback: "Setting boundaries by blocking them gives you space to heal."
+            },
+            // Level 3
+            {
+                question: "You see your ex with someone new. How do you react?",
+                options: [
+                    "Confront them in public",
+                    "Feel sad but accept it and focus on your own healing",
+                    "Try to sabotage their new relationship",
+                    "Immediately start dating someone to make them jealous"
+                ],
+                correctAnswer: 1,
+                feedback: "It's normal to feel sad, but focusing on your own healing is the healthy response."
+            },
+            // Level 4
+            {
+                question: "What's a healthy way to deal with loneliness after a breakup?",
+                options: [
+                    "Rebound with the first person who shows interest",
+                    "Spend quality time with friends and family",
+                    "Isolate yourself from everyone",
+                    "Constantly text your ex"
+                ],
+                correctAnswer: 1,
+                feedback: "Spending time with loved ones helps combat loneliness in a healthy way."
+            },
+            // Level 5
+            {
+                question: "Your friends invite you to a party where your ex might be. What do you do?",
+                options: [
+                    "Decline the invitation to avoid seeing them",
+                    "Go and have fun with your friends, avoiding your ex if possible",
+                    "Go with the intention of making your ex jealous",
+                    "Go and confront your ex about the breakup"
+                ],
+                correctAnswer: 1,
+                feedback: "You shouldn't let your ex control your social life. Go and enjoy yourself with friends."
+            },
+            // Level 6
+            {
+                question: "How long should you wait before dating again after a breakup?",
+                options: [
+                    "There's no set timeline - date when you feel ready",
+                    "Start dating the next day to show you're over it",
+                    "Wait at least a year no matter what",
+                    "Never date again to avoid getting hurt"
+                ],
+                correctAnswer: 0,
+                feedback: "Everyone heals at their own pace. Date when you genuinely feel ready, not based on a timeline."
+            },
+            // Level 7
+            {
+                question: "What's the best way to handle reminders of your ex?",
+                options: [
+                    "Keep everything to torture yourself",
+                    "Pack away items that trigger strong emotions",
+                    "Burn all their belongings in a ritual",
+                    "Send everything back to them with angry notes"
+                ],
+                correctAnswer: 1,
+                feedback: "Temporarily removing triggers can help you heal without constant reminders."
+            },
+            // Level 8
+            {
+                question: "Your ex wants to be friends. What should you consider?",
+                options: [
+                    "Agree immediately because you don't want to lose them completely",
+                    "Evaluate if you can handle a friendship without hoping for reconciliation",
+                    "Say yes but secretly try to win them back",
+                    "Say no and cut all contact forever"
+                ],
+                correctAnswer: 1,
+                feedback: "Friendship after a breakup is only healthy if both parties have truly moved on romantically."
+            },
+            // Level 9
+            {
+                question: "What's a productive way to channel post-breakup emotions?",
+                options: [
+                    "Start drama with your ex on social media",
+                    "Channel energy into hobbies, exercise, or creative projects",
+                    "Sit at home doing nothing but thinking about the relationship",
+                    "Drink or use substances to numb the pain"
+                ],
+                correctAnswer: 1,
+                feedback: "Productive outlets help process emotions in a healthy way and promote personal growth."
+            },
+            // Level 10
+            {
+                question: "How do you know you've truly moved on?",
+                options: [
+                    "When you're dating someone new",
+                    "When you can think of your ex without strong emotional pain",
+                    "When you've deleted all traces of them from your life",
+                    "When they want you back but you say no"
+                ],
+                correctAnswer: 1,
+                feedback: "Moving on is measured by your internal peace, not external circumstances or revenge."
+            },
+            // Level 11
+            {
+                question: "Your ex's friend reaches out to you. What's the best approach?",
+                options: [
+                    "Use them to get information about your ex",
+                    "Politely decline to communicate to maintain boundaries",
+                    "Start dating them to get back at your ex",
+                    "Vent to them about everything your ex did wrong"
+                ],
+                correctAnswer: 1,
+                feedback: "Maintaining clear boundaries, even with friends of your ex, helps with the healing process."
+            },
+            // Level 12
+            {
+                question: "What's a healthy perspective on a past relationship?",
+                options: [
+                    "It was a complete waste of time",
+                    "It was a learning experience that helped you grow",
+                    "It proves you're unlovable",
+                    "It means you'll never find love again"
+                ],
+                correctAnswer: 1,
+                feedback: "Viewing past relationships as learning experiences helps you grow and move forward."
+            },
+            // Level 13
+            {
+                question: "How should you handle holidays and special occasions after a breakup?",
+                options: [
+                    "Cancel all celebrations and stay home miserable",
+                    "Create new traditions and spend time with supportive people",
+                    "Call your ex to see what they're doing",
+                    "Throw a pity party for yourself"
+                ],
+                correctAnswer: 1,
+                feedback: "Creating new traditions helps you move forward and find joy independently."
+            },
+            // Level 14
+            {
+                question: "What's a sign you might be rebounding?",
+                options: [
+                    "Taking time to heal before dating again",
+                    "Jumping into a new relationship immediately to fill a void",
+                    "Enjoying your single time and focusing on self-improvement",
+                    "Casually dating without serious commitment"
+                ],
+                correctAnswer: 1,
+                feedback: "Rebounding often involves using a new person to avoid dealing with breakup pain."
+            },
+            // Level 15
+            {
+                question: "Your ex posts about their new relationship online. How do you handle it?",
+                options: [
+                    "Leave angry comments on their posts",
+                    "Mute or unfollow them to protect your peace",
+                    "Post about how miserable you are",
+                    "Immediately post about your own dating life to compete"
+                ],
+                correctAnswer: 1,
+                feedback: "Protecting your mental health by limiting exposure to triggering content is a wise choice."
+            },
+            // Level 16
+            {
+                question: "What's an important part of the moving on process?",
+                options: [
+                    "Pretending you're fine when you're not",
+                    "Allowing yourself to grieve and feel your emotions",
+                    "Keeping busy to avoid thinking about the breakup",
+                    "Convincing yourself the relationship was terrible"
+                ],
+                correctAnswer: 1,
+                feedback: "Acknowledging and processing your emotions is crucial for genuine healing."
+            },
+            // Level 17
+            {
+                question: "How can you rebuild your self-esteem after a breakup?",
+                options: [
+                    "Seek validation from a new partner immediately",
+                    "Focus on self-care and personal achievements",
+                    "List all your ex's flaws to feel superior",
+                    "Compare yourself to your ex's new partner"
+                ],
+                correctAnswer: 1,
+                feedback: "Building self-esteem comes from within, through self-care and personal growth."
+            },
+            // Level 18
+            {
+                question: "What's a healthy way to handle shared friends after a breakup?",
+                options: [
+                    "Force them to choose sides",
+                    "Accept that some friendships might change and give space",
+                    "Stop being friends with anyone who talks to your ex",
+                    "Use friends as messengers to communicate with your ex"
+                ],
+                correctAnswer: 1,
+                feedback: "Friendships naturally evolve after breakups. Accepting this change with grace is healthiest."
+            },
+            // Level 19
+            {
+                question: "What should you do if you find yourself constantly thinking about your ex?",
+                options: [
+                    "Give in and contact them",
+                    "Practice mindfulness and redirect your thoughts when possible",
+                    "Punish yourself for thinking about them",
+                    "Talk about them constantly to everyone"
+                ],
+                correctAnswer: 1,
+                feedback: "Mindfulness techniques can help you manage intrusive thoughts about your ex."
+            },
+            // Level 20
+            {
+                question: "What's a constructive way to learn from a past relationship?",
+                options: [
+                    "Blame yourself for everything that went wrong",
+                    "Reflect on patterns and what you want in future relationships",
+                    "Vow to never trust anyone again",
+                    "Convince yourself all relationships end badly"
+                ],
+                correctAnswer: 1,
+                feedback: "Healthy reflection helps you understand relationship patterns without self-blame."
+            },
+            // Level 21
+            {
+                question: "Your ex wants their belongings back. What's the best approach?",
+                options: [
+                    "Refuse and keep everything",
+                    "Arrange a neutral exchange without emotional discussion",
+                    "Use it as an opportunity to see them and win them back",
+                    "Mail everything back with a nasty note"
+                ],
+                correctAnswer: 1,
+                feedback: "A practical, emotion-free exchange of belongings helps create closure."
+            },
+            // Level 22
+            {
+                question: "How can you handle feelings of jealousy after a breakup?",
+                options: [
+                    "Spy on your ex to monitor their activities",
+                    "Acknowledge the feeling without acting on it",
+                    "Try to make your ex jealous in return",
+                    "Confront your ex about their new life"
+                ],
+                correctAnswer: 1,
+                feedback: "Acknowledging jealousy without acting on it is a sign of emotional maturity."
+            },
+            // Level 23
+            {
+                question: "What's an unhealthy coping mechanism after a breakup?",
+                options: [
+                    "Talking to a therapist about your feelings",
+                    "Using substances to numb emotional pain",
+                    "Journaling about your experience",
+                    "Exercising to release tension"
+                ],
+                correctAnswer: 1,
+                feedback: "Using substances to avoid emotions only delays healing and can create new problems."
+            },
+            // Level 24
+            {
+                question: "How should you approach dating after moving on?",
+                options: [
+                    "Date someone exactly like your ex",
+                    "Be open to different types of people and experiences",
+                    "Have a checklist to avoid anyone with your ex's flaws",
+                    "Date multiple people at once without emotional investment"
+                ],
+                correctAnswer: 1,
+                feedback: "Being open to new experiences helps you discover what you truly want in a partner."
+            },
+            // Level 25
+            {
+                question: "What's a sign you haven't fully moved on?",
+                options: [
+                    "You can remember good times without pain",
+                    "You compare new people to your ex",
+                    "You wish your ex well",
+                    "You've learned from the relationship"
+                ],
+                correctAnswer: 1,
+                feedback: "Constantly comparing new people to your ex indicates you're still holding on."
+            },
+            // Level 26
+            {
+                question: "How can you create closure when your ex won't communicate?",
+                options: [
+                    "Show up at their home or work",
+                    "Write a letter you don't send to express your feelings",
+                    "Keep contacting them until they respond",
+                    "Spread rumors about them to mutual friends"
+                ],
+                correctAnswer: 1,
+                feedback: "Expressing your feelings privately can provide closure even without their response."
+            },
+            // Level 27
+            {
+                question: "What's a healthy boundary to set after a breakup?",
+                options: [
+                    "No contact for a period to heal",
+                    "Being friends but secretly hoping to get back together",
+                    "Checking their social media daily",
+                    "Asking friends for constant updates about them"
+                ],
+                correctAnswer: 0,
+                feedback: "A period of no contact allows both parties to heal and gain perspective."
+            },
+            // Level 28
+            {
+                question: "How should you handle memories of your relationship?",
+                options: [
+                    "Try to erase them completely",
+                    "Acknowledge them as part of your history without dwelling",
+                    "Focus only on the bad memories",
+                    "Share every detail with new partners"
+                ],
+                correctAnswer: 1,
+                feedback: "Memories are part of your history. Acknowledge them without letting them control your present."
+            },
+            // Level 29
+            {
+                question: "What's a productive way to spend your time after a breakup?",
+                options: [
+                    "Stalking your ex online",
+                    "Pursuing personal goals and interests",
+                    "Lying in bed all day",
+                    "Calling in sick to work"
+                ],
+                correctAnswer: 1,
+                feedback: "Focusing on personal growth helps you rebuild your identity outside the relationship."
+            },
+            // Level 30
+            {
+                question: "How do you handle it when you miss your ex?",
+                options: [
+                    "Immediately contact them",
+                    "Acknowledge the feeling and remind yourself why the relationship ended",
+                    "Pretend you don't miss them at all",
+                    "Get into a new relationship to replace them"
+                ],
+                correctAnswer: 1,
+                feedback: "Missing someone is normal, but reminding yourself of reality helps you stay strong."
+            },
+            // Level 31
+            {
+                question: "What's a healthy way to deal with anger after a breakup?",
+                options: [
+                    "Vent to your ex through angry messages",
+                    "Express it through exercise or creative outlets",
+                    "Suppress it completely",
+                    "Take it out on friends and family"
+                ],
+                correctAnswer: 1,
+                feedback: "Constructive outlets for anger help you process it without causing more harm."
+            },
+            // Level 32
+            {
+                question: "How can you avoid repeating the same relationship patterns?",
+                options: [
+                    "Never date again",
+                    "Reflect on what went wrong and what you need differently",
+                    "Blame all relationship problems on your partners",
+                    "Date the exact opposite type of person"
+                ],
+                correctAnswer: 1,
+                feedback: "Self-reflection helps you understand patterns and make different choices in the future."
+            },
+            // Level 33
+            {
+                question: "What's an important part of self-care after a breakup?",
+                options: [
+                    "Ignoring your physical and emotional needs",
+                    "Prioritizing your well-being through healthy habits",
+                    "Seeking constant validation from others",
+                    "Keeping yourself overly busy to avoid feelings"
+                ],
+                correctAnswer: 1,
+                feedback: "Prioritizing your well-being helps build resilience during the healing process."
+            },
+            // Level 34
+            {
+                question: "How should you handle mutual friends after a breakup?",
+                options: [
+                    "Force them to choose between you and your ex",
+                    "Respect their friendships with both of you",
+                    "Stop being friends with anyone who associates with your ex",
+                    "Use them as spies to get information about your ex"
+                ],
+                correctAnswer: 1,
+                feedback: "Respecting that friends can maintain relationships with both people shows maturity."
+            },
+            // Level 35
+            {
+                question: "What's a healthy way to approach your ex's new relationship?",
+                options: [
+                    "Analyze every detail to find flaws",
+                    "Accept it and focus on your own life",
+                    "Try to sabotage it",
+                    "Compare yourself to their new partner"
+                ],
+                correctAnswer: 1,
+                feedback: "Focusing on your own life rather than your ex's is the healthiest approach."
+            },
+            // Level 36
+            {
+                question: "How can you rebuild your social life after a breakup?",
+                options: [
+                    "Isolate yourself from everyone",
+                    "Reconnect with friends and make new connections",
+                    "Only hang out with people who will badmouth your ex",
+                    "Use people for distractions without forming real connections"
+                ],
+                correctAnswer: 1,
+                feedback: "Building a supportive social network helps with healing and moving forward."
+            },
+            // Level 37
+            {
+                question: "What's a sign you're ready to date again?",
+                options: [
+                    "When you're desperate to not be alone",
+                    "When you're genuinely happy on your own",
+                    "When you want to make your ex jealous",
+                    "When someone shows interest in you"
+                ],
+                correctAnswer: 1,
+                feedback: "Being content on your own means you're dating from a place of want, not need."
+            },
+            // Level 38
+            {
+                question: "How should you handle it when you see your ex in public?",
+                options: [
+                    "Confront them about the breakup",
+                    "Be civil and keep interactions brief if necessary",
+                    "Hide or run away",
+                    "Try to make them jealous with your presence"
+                ],
+                correctAnswer: 1,
+                feedback: "Being civil in public shows emotional maturity and helps you maintain your dignity."
+            },
+            // Level 39
+            {
+                question: "What's an unhealthy way to deal with a breakup?",
+                options: [
+                    "Talking about your feelings with trusted friends",
+                    "Pretending you're unaffected while suffering inside",
+                    "Taking time for self-reflection",
+                    "Seeking professional help if needed"
+                ],
+                correctAnswer: 1,
+                feedback: "Suppressing your emotions only prolongs the healing process."
+            },
+            // Level 40
+            {
+                question: "How can you grow from a painful breakup?",
+                options: [
+                    "Vow to never love again",
+                    "Use the experience to learn more about yourself and your needs",
+                    "Blame yourself entirely for the relationship's failure",
+                    "Become bitter about all relationships"
+                ],
+                correctAnswer: 1,
+                feedback: "Painful experiences often offer the most valuable lessons about ourselves."
+            },
+            // Level 41
+            {
+                question: "What's a healthy way to handle social media after a breakup?",
+                options: [
+                    "Post cryptic messages about your ex",
+                    "Take a break or adjust your settings to protect your peace",
+                    "Stalk your ex's profiles constantly",
+                    "Delete all your social media accounts permanently"
+                ],
+                correctAnswer: 1,
+                feedback: "Managing your social media use can prevent unnecessary emotional triggers."
+            },
+            // Level 42
+            {
+                question: "How should you approach the idea of forgiveness after a breakup?",
+                options: [
+                    "Pretend to forgive while holding resentment",
+                    "Work toward forgiveness for your own peace of mind",
+                    "Wait for an apology before considering forgiveness",
+                    "Forgive immediately but continue to bring up past hurts"
+                ],
+                correctAnswer: 1,
+                feedback: "Forgiveness is primarily for your own healing, not necessarily for the other person."
+            },
+            // Level 43
+            {
+                question: "What's a constructive way to handle loneliness after a breakup?",
+                options: [
+                    "Immediately start a new relationship",
+                    "Learn to enjoy your own company and build a fulfilling solo life",
+                    "Constantly text friends when you're alone",
+                    "Stay busy to avoid any moments of solitude"
+                ],
+                correctAnswer: 1,
+                feedback: "Learning to be content alone is a valuable life skill that helps with future relationships."
+            },
+            // Level 44
+            {
+                question: "How can you rebuild your confidence after a breakup?",
+                options: [
+                    "Seek validation from a new partner",
+                    "Set and achieve personal goals unrelated to dating",
+                    "Compare yourself to others to feel better",
+                    "Focus on your ex's flaws to feel superior"
+                ],
+                correctAnswer: 1,
+                feedback: "True confidence comes from personal achievements, not external validation."
+            },
+            // Level 45
+            {
+                question: "What's an important part of the healing process?",
+                options: [
+                    "Rushing to replace your ex",
+                    "Allowing yourself time to grieve and heal",
+                    "Pretending you're unaffected",
+                    "Keeping busy to avoid processing emotions"
+                ],
+                correctAnswer: 1,
+                feedback: "Healing takes time and can't be rushed. Allowing yourself to grieve is essential."
+            },
+            // Level 46
+            {
+                question: "How should you handle it when you have dreams about your ex?",
+                options: [
+                    "Contact them to discuss the dream",
+                    "Recognize it's a normal part of processing and let it go",
+                    "Analyze every detail for hidden meanings",
+                    "Let the dream ruin your entire day"
+                ],
+                correctAnswer: 1,
+                feedback: "Dreams about exes are common during the healing process and don't necessarily mean you want them back."
+            },
+            // Level 47
+            {
+                question: "What's a healthy way to deal with reminders of your ex?",
+                options: [
+                    "Avoid all places and things that remind you of them forever",
+                    "Gradually expose yourself to triggers while processing the emotions",
+                    "Keep all reminders around to torture yourself",
+                    "Immediately get rid of anything that reminds you of them"
+                ],
+                correctAnswer: 1,
+                feedback: "Gradual exposure with emotional processing helps desensitize you to triggers over time."
+            },
+            // Level 48
+            {
+                question: "How can you prepare for future relationships after a breakup?",
+                options: [
+                    "Vow to never be vulnerable again",
+                    "Reflect on what you've learned and what you want",
+                    "Date the exact opposite type of person",
+                    "Enter relationships with the same expectations"
+                ],
+                correctAnswer: 1,
+                feedback: "Self-reflection helps you bring clearer intentions and expectations to future relationships."
+            },
+            // Level 49
+            {
+                question: "What's a sign you're healing from a breakup?",
+                options: [
+                    "When you think about your ex constantly",
+                    "When you can go longer without thinking about them",
+                    "When you're angry all the time",
+                    "When you're dating someone new"
+                ],
+                correctAnswer: 1,
+                feedback: "Healing is often indicated by decreasing frequency and intensity of thoughts about your ex."
+            },
+            // Level 50
+            {
+                question: "How should you handle it when your ex reaches out after no contact?",
+                options: [
+                    "Respond immediately and eagerly",
+                    "Consider if contact serves your healing before responding",
+                    "Ignore them completely forever",
+                    "Respond with anger about the breakup"
+                ],
+                correctAnswer: 1,
+                feedback: "Considering your own needs before responding to your ex shows emotional maturity."
+            },
+            // Level 51
+            {
+                question: "What's an unhealthy way to move on?",
+                options: [
+                    "Taking time to process your emotions",
+                    "Jumping into a new relationship to avoid being alone",
+                    "Focusing on personal growth",
+                    "Building a support system"
+                ],
+                correctAnswer: 1,
+                feedback: "Using a new relationship to avoid processing feelings only delays healing."
+            },
+            // Level 52
+            {
+                question: "How can you handle it when friends mention your ex?",
+                options: [
+                    "Get angry and stop being friends with them",
+                    "Communicate your boundaries about what you're comfortable discussing",
+                    "Pretend it doesn't bother you",
+                    "Change the subject immediately every time"
+                ],
+                correctAnswer: 1,
+                feedback: "Clear communication with friends helps them support you appropriately."
+            },
+            // Level 53
+            {
+                question: "What's a healthy way to deal with regret after a breakup?",
+                options: [
+                    "Dwell on every mistake you made",
+                    "Acknowledge mistakes as learning opportunities without self-blame",
+                    "Contact your ex to apologize repeatedly",
+                    "Convince yourself you did everything perfectly"
+                ],
+                correctAnswer: 1,
+                feedback: "Viewing mistakes as learning opportunities helps you grow without excessive self-blame."
+            },
+            // Level 54
+            {
+                question: "How should you approach your shared history with an ex?",
+                options: [
+                    "Pretend it never happened",
+                    "Acknowledge it as part of your story without letting it define you",
+                    "Share every detail with new partners",
+                    "Try to erase all memories"
+                ],
+                correctAnswer: 1,
+                feedback: "Your past relationships are part of your story, but they don't have to define your present."
+            },
+            // Level 55
+            {
+                question: "What's a constructive way to handle sadness after a breakup?",
+                options: [
+                    "Isolate yourself and wallow in sadness",
+                    "Allow yourself to feel sad while also engaging in uplifting activities",
+                    "Pretend you're happy all the time",
+                    "Use substances to numb the sadness"
+                ],
+                correctAnswer: 1,
+                feedback: "Balancing acknowledgment of sadness with positive activities helps you process emotions healthily."
+            },
+            // Level 56
+            {
+                question: "How can you avoid idealizing your ex after a breakup?",
+                options: [
+                    "Focus only on their flaws",
+                    "Remember the relationship realistically, including both good and bad",
+                    "Pretend they were perfect",
+                    "Convince yourself they were terrible"
+                ],
+                correctAnswer: 1,
+                feedback: "A balanced view of your ex and the relationship helps prevent idealization."
+            },
+            // Level 57
+            {
+                question: "What's an important part of moving forward?",
+                options: [
+                    "Constantly comparing new people to your ex",
+                    "Being open to new experiences and possibilities",
+                    "Vowing to never be vulnerable again",
+                    "Bringing baggage from past relationships into new ones"
+                ],
+                correctAnswer: 1,
+                feedback: "Openness to new experiences helps you move forward without being stuck in the past."
+            },
+            // Level 58
+            {
+                question: "How should you handle it when you miss the good parts of your relationship?",
+                options: [
+                    "Contact your ex to try to get those good parts back",
+                    "Acknowledge what you miss while remembering why the relationship ended",
+                    "Convince yourself the relationship was all bad",
+                    "Immediately try to replace those good parts with someone new"
+                ],
+                correctAnswer: 1,
+                feedback: "Missing good parts is normal, but remembering the full picture helps you stay strong."
+            },
+            // Level 59
+            {
+                question: "What's a healthy way to deal with the fear of being alone?",
+                options: [
+                    "Immediately start a new relationship",
+                    "Learn to enjoy your own company and build a fulfilling solo life",
+                    "Constantly surround yourself with people to avoid being alone",
+                    "Settle for relationships that aren't right for you"
+                ],
+                correctAnswer: 1,
+                feedback: "Learning to be content alone helps you make healthier choices in relationships."
+            },
+            // Level 60
+            {
+                question: "How can you rebuild your identity after a breakup?",
+                options: [
+                    "Try to become exactly like your ex's new partner",
+                    "Rediscover who you are outside of the relationship",
+                    "Convince yourself you're unlovable",
+                    "Redefine yourself solely in opposition to your ex"
+                ],
+                correctAnswer: 1,
+                feedback: "Reconnecting with your authentic self helps you rebuild after a relationship ends."
+            },
+            // Level 61
+            {
+                question: "What's a sign you're ready to be friends with your ex?",
+                options: [
+                    "When you still hope to get back together",
+                    "When you have no romantic feelings and truly want friendship",
+                    "When you want to keep them as a backup option",
+                    "When they suggest it first"
+                ],
+                correctAnswer: 1,
+                feedback: "Friendship is only possible when both parties have genuinely moved on romantically."
+            },
+            // Level 62
+            {
+                question: "How should you handle it when you see your ex's family?",
+                options: [
+                    "Avoid them completely",
+                    "Be polite if you interact, but keep boundaries clear",
+                    "Use them to get information about your ex",
+                    "Vent to them about your ex"
+                ],
+                correctAnswer: 1,
+                feedback: "Being polite while maintaining boundaries shows respect for everyone involved."
+            },
+            // Level 63
+            {
+                question: "What's an unhealthy way to cope with a breakup?",
+                options: [
+                    "Talking to a therapist",
+                    "Using food, substances, or other distractions to numb emotions",
+                    "Journaling about your feelings",
+                    "Exercising to manage stress"
+                ],
+                correctAnswer: 1,
+                feedback: "Using external things to numb emotions prevents genuine healing."
+            },
+            // Level 64
+            {
+                question: "How can you learn from a breakup without blaming yourself?",
+                options: [
+                    "Take all the blame for the relationship's failure",
+                    "Reflect on patterns and dynamics without self-judgment",
+                    "Blame your ex for everything",
+                    "Convince yourself you did nothing wrong"
+                ],
+                correctAnswer: 1,
+                feedback: "Non-judgmental reflection helps you learn without damaging your self-worth."
+            },
+            // Level 65
+            {
+                question: "What's a healthy way to handle the holidays after a breakup?",
+                options: [
+                    "Cancel all celebrations",
+                    "Create new traditions that bring you joy",
+                    "Isolate yourself from everyone",
+                    "Attend events hoping to run into your ex"
+                ],
+                correctAnswer: 1,
+                feedback: "Creating new traditions helps you find joy independently of past relationships."
+            },
+            // Level 66
+            {
+                question: "How should you approach dating after a serious relationship?",
+                options: [
+                    "Jump into another serious relationship immediately",
+                    "Start casually and take time to get to know people",
+                    "Avoid dating completely",
+                    "Date multiple people seriously at once"
+                ],
+                correctAnswer: 1,
+                feedback: "Taking time to casually date helps you understand what you want before committing again."
+            },
+            // Level 67
+            {
+                question: "What's an important part of emotional recovery?",
+                options: [
+                    "Pretending you're fine when you're not",
+                    "Allowing yourself to feel and process all emotions",
+                    "Keeping busy to avoid feelings",
+                    "Distracting yourself with new relationships"
+                ],
+                correctAnswer: 1,
+                feedback: "Processing all emotions, even uncomfortable ones, is essential for true recovery."
+            },
+            // Level 68
+            {
+                question: "How can you handle it when you're tempted to contact your ex?",
+                options: [
+                    "Give in to the temptation immediately",
+                    "Pause and consider if contact would help or hinder your healing",
+                    "Ask friends for permission before contacting",
+                    "Contact them but pretend it was an accident"
+                ],
+                correctAnswer: 1,
+                feedback: "Pausing to consider consequences helps you make decisions that support your healing."
+            },
+            // Level 69
+            {
+                question: "What's a healthy way to deal with your ex's new relationship?",
+                options: [
+                    "Analyze every detail online",
+                    "Accept it and focus on your own journey",
+                    "Try to make them jealous",
+                    "Compare yourself to their new partner"
+                ],
+                correctAnswer: 1,
+                feedback: "Focusing on your own journey rather than your ex's helps you move forward."
+            },
+            // Level 70
+            {
+                question: "How should you handle it when you have conflicting emotions about your ex?",
+                options: [
+                    "Pretend you only feel one way about them",
+                    "Acknowledge that mixed feelings are normal and part of healing",
+                    "Act on every emotion as it arises",
+                    "Suppress emotions that don't fit your narrative"
+                ],
+                correctAnswer: 1,
+                feedback: "Mixed feelings are normal after a breakup. Acknowledging them helps with processing."
+            },
+            // Level 71
+            {
+                question: "What's a constructive way to use your time after a breakup?",
+                options: [
+                    "Stalk your ex online",
+                    "Invest in personal growth and new experiences",
+                    "Lie in bed thinking about what went wrong",
+                    "Constantly talk about your ex to anyone who will listen"
+                ],
+                correctAnswer: 1,
+                feedback: "Investing in personal growth turns a painful experience into an opportunity for development."
+            },
+            // Level 72
+            {
+                question: "How can you rebuild trust in future relationships?",
+                options: [
+                    "Never trust anyone again",
+                    "Take time to heal and approach new relationships with open but cautious optimism",
+                    "Test new partners to see if they'll hurt you",
+                    "Enter relationships expecting the worst"
+                ],
+                correctAnswer: 1,
+                feedback: "Balancing optimism with healthy caution helps you build trust without being naive."
+            },
+            // Level 73
+            {
+                question: "What's an unhealthy way to handle reminders of your ex?",
+                options: [
+                    "Acknowledging the feeling and letting it pass",
+                    "Dwelling on memories and refusing to create new ones",
+                    "Using reminders as motivation for personal growth",
+                    "Gradually exposing yourself to triggers to desensitize"
+                ],
+                correctAnswer: 1,
+                feedback: "Dwelling on memories prevents you from creating new experiences and moving forward."
+            },
+            // Level 74
+            {
+                question: "How should you approach the idea of love after a breakup?",
+                options: [
+                    "Convince yourself you'll never love again",
+                    "Stay open to love while taking time to heal",
+                    "Immediately look for a new love",
+                    "Believe all love ends in pain"
+                ],
+                correctAnswer: 1,
+                feedback: "Staying open to love while healing allows for future connections without rushing."
+            },
+            // Level 75
+            {
+                question: "What's a sign you're making progress in moving on?",
+                options: [
+                    "When you think about your ex more than before",
+                    "When you have more good days than bad",
+                    "When you're dating someone new",
+                    "When you're angry all the time"
+                ],
+                correctAnswer: 1,
+                feedback: "Having more good days than bad indicates progress in the healing process."
+            },
+            // Level 76
+            {
+                question: "How can you handle it when you're feeling lonely?",
+                options: [
+                    "Immediately reach out to your ex",
+                    "Connect with friends or engage in activities you enjoy",
+                    "Isolate yourself completely",
+                    "Start dating someone you don't really like"
+                ],
+                correctAnswer: 1,
+                feedback: "Connecting with others or enjoying solo activities helps manage loneliness healthily."
+            },
+            // Level 77
+            {
+                question: "What's an important part of self-discovery after a breakup?",
+                options: [
+                    "Trying to become what your ex wanted you to be",
+                    "Exploring who you are and what you want independently",
+                    "Convincing yourself you need to change completely",
+                    "Defining yourself in opposition to your ex"
+                ],
+                correctAnswer: 1,
+                feedback: "Breakups offer an opportunity to rediscover your authentic self outside the relationship."
+            },
+            // Level 78
+            {
+                question: "How should you handle it when you're tempted to check your ex's social media?",
+                options: [
+                    "Give in to the temptation",
+                    "Remind yourself why it's unhelpful and choose a different activity",
+                    "Ask a friend to check for you",
+                    "Check but pretend you didn't"
+                ],
+                correctAnswer: 1,
+                feedback: "Consciously choosing healthier activities helps break the habit of monitoring your ex."
+            },
+            // Level 79
+            {
+                question: "What's a healthy way to deal with the end of a relationship?",
+                options: [
+                    "Pretend it didn't affect you",
+                    "Acknowledge the loss while looking forward to the future",
+                    "Convince yourself it was all your fault",
+                    "Vow to never care about anyone again"
+                ],
+                correctAnswer: 1,
+                feedback: "Acknowledging loss while maintaining hope for the future balances realism with optimism."
+            },
+            // Level 80
+            {
+                question: "How can you build resilience after a breakup?",
+                options: [
+                    "Avoid relationships completely",
+                    "Face challenges and learn from them",
+                    "Blame others for your pain",
+                    "Never take emotional risks again"
+                ],
+                correctAnswer: 1,
+                feedback: "Facing challenges and learning from them builds emotional resilience."
+            },
+            // Level 81
+            {
+                question: "What's a sign you're healing emotionally?",
+                options: [
+                    "When you're constantly thinking about your ex",
+                    "When you can imagine a future without them",
+                    "When you're dating someone new",
+                    "When you're angry all the time"
+                ],
+                correctAnswer: 1,
+                feedback: "Being able to imagine a future without your ex indicates emotional healing."
+            },
+            // Level 82
+            {
+                question: "How should you handle it when you're feeling nostalgic about your ex?",
+                options: [
+                    "Contact them immediately",
+                    "Acknowledge the feeling while remembering the full reality",
+                    "Pretend you don't feel nostalgic",
+                    "Convince yourself the relationship was perfect"
+                ],
+                correctAnswer: 1,
+                feedback: "Acknowledging nostalgia while remembering reality helps you stay grounded."
+            },
+            // Level 83
+            {
+                question: "What's an unhealthy way to move on?",
+                options: [
+                    "Taking time for self-reflection",
+                    "Using a new person to make your ex jealous",
+                    "Focusing on personal growth",
+                    "Building a support system"
+                ],
+                correctAnswer: 1,
+                feedback: "Using someone to make your ex jealous is unfair to both you and the new person."
+            },
+            // Level 84
+            {
+                question: "How can you maintain your self-worth after a breakup?",
+                options: [
+                    "Seek constant validation from others",
+                    "Remind yourself of your value independent of a relationship",
+                    "Compare yourself to your ex's new partner",
+                    "Convince yourself you're unlovable"
+                ],
+                correctAnswer: 1,
+                feedback: "Your worth exists independently of your relationship status."
+            },
+            // Level 85
+            {
+                question: "What's a healthy way to handle the end of a relationship?",
+                options: [
+                    "Refuse to accept it's over",
+                    "Accept the reality while allowing yourself to grieve",
+                    "Pretend you're unaffected",
+                    "Immediately start a new relationship"
+                ],
+                correctAnswer: 1,
+                feedback: "Accepting reality while allowing yourself to grieve balances practicality with emotional needs."
+            },
+            // Level 86
+            {
+                question: "How should you approach your feelings after a breakup?",
+                options: [
+                    "Suppress them completely",
+                    "Acknowledge and express them in healthy ways",
+                    "Only express the socially acceptable ones",
+                    "Act on every feeling as it arises"
+                ],
+                correctAnswer: 1,
+                feedback: "Acknowledging and expressing feelings in healthy ways promotes emotional healing."
+            },
+            // Level 87
+            {
+                question: "What's an important part of moving forward?",
+                options: [
+                    "Constantly comparing new experiences to past ones",
+                    "Being open to new possibilities without preconceptions",
+                    "Vowing to never take emotional risks again",
+                    "Bringing all past baggage into new situations"
+                ],
+                correctAnswer: 1,
+                feedback: "Openness to new possibilities without preconceptions allows for fresh experiences."
+            },
+            // Level 88
+            {
+                question: "How can you handle it when you're feeling stuck after a breakup?",
+                options: [
+                    "Stay in the stuck feeling",
+                    "Try new activities or seek support to gain perspective",
+                    "Contact your ex to resolve the stuck feeling",
+                    "Convince yourself you'll be stuck forever"
+                ],
+                correctAnswer: 1,
+                feedback: "Trying new approaches or seeking support can help you gain perspective when feeling stuck."
+            },
+            // Level 89
+            {
+                question: "What's a healthy way to deal with your ex's new relationship?",
+                options: [
+                    "Analyze every detail to find flaws",
+                    "Accept it and focus on your own growth",
+                    "Try to sabotage it",
+                    "Compare yourself to their new partner"
+                ],
+                correctAnswer: 1,
+                feedback: "Focusing on your own growth rather than your ex's life helps you move forward."
+            },
+            // Level 90
+            {
+                question: "How should you handle it when you're triggered by something that reminds you of your ex?",
+                options: [
+                    "Panic and contact your ex",
+                    "Acknowledge the trigger and use a coping strategy",
+                    "Avoid all potential triggers forever",
+                    "Pretend it didn't affect you"
+                ],
+                correctAnswer: 1,
+                feedback: "Acknowledging triggers and using coping strategies helps you manage them effectively."
+            },
+            // Level 91
+            {
+                question: "What's an important part of emotional recovery?",
+                options: [
+                    "Rushing to replace your ex",
+                    "Taking time to understand your emotions and needs",
+                    "Pretending you're unaffected",
+                    "Keeping busy to avoid feelings"
+                ],
+                correctAnswer: 1,
+                feedback: "Understanding your emotions and needs is essential for genuine recovery."
+            },
+            // Level 92
+            {
+                question: "How can you learn to trust yourself again after a breakup?",
+                options: [
+                    "Never make decisions without others' input",
+                    "Reflect on what you've learned and trust your growing wisdom",
+                    "Blame yourself for all relationship failures",
+                    "Convince yourself you have poor judgment"
+                ],
+                correctAnswer: 1,
+                feedback: "Trusting your growing wisdom helps rebuild self-trust after a relationship ends."
+            },
+            // Level 93
+            {
+                question: "What's a healthy way to handle the end of a relationship?",
+                options: [
+                    "Refuse to acknowledge it's over",
+                    "Accept the reality while allowing yourself to feel your emotions",
+                    "Pretend you're fine when you're not",
+                    "Immediately start a new relationship"
+                ],
+                correctAnswer: 1,
+                feedback: "Balancing acceptance of reality with emotional expression supports healthy healing."
+            },
+            // Level 94
+            {
+                question: "How should you approach the idea of dating again?",
+                options: [
+                    "Date immediately to prove you're over your ex",
+                    "Wait until you genuinely feel ready and interested",
+                    "Avoid dating completely",
+                    "Date only to make your ex jealous"
+                ],
+                correctAnswer: 1,
+                feedback: "Dating when you genuinely feel ready leads to healthier connections."
+            },
+            // Level 95
+            {
+                question: "What's a sign you're truly moving on?",
+                options: [
+                    "When you're dating someone new",
+                    "When you can wish your ex well without bitterness",
+                    "When you've deleted all traces of them",
+                    "When they want you back but you say no"
+                ],
+                correctAnswer: 1,
+                feedback: "Being able to wish your ex well without bitterness indicates genuine emotional freedom."
+            },
+            // Level 96
+            {
+                question: "How can you handle it when you're feeling sad about your breakup?",
+                options: [
+                    "Immediately contact your ex",
+                    "Allow yourself to feel sad while engaging in self-care",
+                    "Pretend you're not sad",
+                    "Use substances to numb the sadness"
+                ],
+                correctAnswer: 1,
+                feedback: "Allowing yourself to feel sad while practicing self-care balances emotional expression with nurturing."
+            },
+            // Level 97
+            {
+                question: "What's an important part of self-discovery after a breakup?",
+                options: [
+                    "Trying to become what your ex wanted",
+                    "Exploring your authentic interests and values",
+                    "Convincing yourself you need to change completely",
+                    "Defining yourself in opposition to your ex"
+                ],
+                correctAnswer: 1,
+                feedback: "Exploring your authentic self helps you build a life that's true to who you are."
+            },
+            // Level 98
+            {
+                question: "How should you handle it when you're tempted to compare yourself to your ex's new partner?",
+                options: [
+                    "Give in to the comparison",
+                    "Remind yourself of your unique value and redirect your thoughts",
+                    "Ask friends to validate that you're better",
+                    "Try to change yourself to be more like them"
+                ],
+                correctAnswer: 1,
+                feedback: "Remembering your unique value helps you resist unhealthy comparisons."
+            },
+            // Level 99
+            {
+                question: "What's a healthy way to deal with the end of a relationship?",
+                options: [
+                    "Refuse to accept it's over",
+                    "Accept the reality while allowing yourself to grieve and grow",
+                    "Pretend you're unaffected",
+                    "Immediately start a new relationship"
+                ],
+                correctAnswer: 1,
+                feedback: "Accepting reality while allowing yourself to grieve and grow leads to true healing."
+            },
+            // Level 100
+            {
+                question: "How do you know you've successfully moved on?",
+                options: [
+                    "When you're in a new relationship",
+                    "When you can think of your past relationship with acceptance and peace",
+                    "When you've completely forgotten about your ex",
+                    "When your ex wants you back but you're not interested"
+                ],
+                correctAnswer: 1,
+                feedback: "True moving on is characterized by acceptance and peace, regardless of external circumstances."
+            }
+        ];
+
+        // Game state variables
+        let currentLevel = 1;
+        let score = 0;
+        let lives = 3;
+        let soundEnabled = true;
+        let isAnswered = false;
+        let selectedOption = null;
+
+        // DOM elements
+        const questionElement = document.getElementById('question');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const feedbackElement = document.getElementById('feedback');
+        const nextButton = document.getElementById('nextButton');
+        const currentLevelElement = document.getElementById('currentLevel');
+        const scoreElement = document.getElementById('score');
+        const livesElement = document.getElementById('lives');
+        const gameContentElement = document.getElementById('gameContent');
+        const gameOverElement = document.getElementById('gameOver');
+        const finalScoreElement = document.getElementById('finalScore');
+        const finalLevelElement = document.getElementById('finalLevel');
+        const restartButton = document.getElementById('restartButton');
+        const soundToggle = document.getElementById('soundToggle');
+        const aiVoiceIndicator = document.getElementById('aiVoiceIndicator');
+
+        // Initialize the game
+        function initGame() {
+            currentLevel = 1;
+            score = 0;
+            lives = 3;
+            isAnswered = false;
+            selectedOption = null;
+            
+            updateUI();
+            loadLevel();
+            
+            gameContentElement.style.display = 'block';
+            gameOverElement.style.display = 'none';
+            
+            if (soundEnabled) {
+                playSound('start');
+                speakWithAI("Welcome to the Move On Game! Let's begin with level 1.");
+            }
+        }
+
+        // Load the current level
+        function loadLevel() {
+            if (currentLevel > 100) {
+                endGame(true);
+                return;
+            }
+            
+            const levelData = gameData[currentLevel - 1];
+            questionElement.textContent = levelData.question;
+            
+            // Clear previous options
+            optionsContainer.innerHTML = '';
+            
+            // Create new options
+            levelData.options.forEach((option, index) => {
+                const optionButton = document.createElement('button');
+                optionButton.classList.add('option');
+                optionButton.textContent = option;
+                optionButton.addEventListener('click', () => selectOption(index));
+                optionsContainer.appendChild(optionButton);
+            });
+            
+            // Reset UI elements
+            feedbackElement.textContent = '';
+            nextButton.classList.remove('show');
+            isAnswered = false;
+            selectedOption = null;
+            
+            updateUI();
+            
+            if (soundEnabled) {
+                playSound('level');
+                speakWithAI(`Level ${currentLevel}. ${levelData.question}`);
+            }
+        }
+
+        // Handle option selection
+        function selectOption(index) {
+            if (isAnswered) return;
+            
+            isAnswered = true;
+            selectedOption = index;
+            
+            const levelData = gameData[currentLevel - 1];
+            const options = document.querySelectorAll('.option');
+            
+            // Disable all options
+            options.forEach(option => {
+                option.style.pointerEvents = 'none';
+            });
+            
+            // Check if the answer is correct
+            if (index === levelData.correctAnswer) {
+                options[index].classList.add('correct');
+                feedbackElement.textContent = 'Correct! ' + levelData.feedback;
+                feedbackElement.style.color = '#48bb78';
+                score += 10;
+                
+                if (soundEnabled) {
+                    playSound('correct');
+                    speakWithAI('Correct! ' + levelData.feedback);
+                }
+            } else {
+                options[index].classList.add('incorrect');
+                options[levelData.correctAnswer].classList.add('correct');
+                feedbackElement.textContent = 'Incorrect. ' + levelData.feedback;
+                feedbackElement.style.color = '#f56565';
+                lives--;
+                
+                if (soundEnabled) {
+                    playSound('incorrect');
+                    speakWithAI('Incorrect. ' + levelData.feedback);
+                }
+                
+                if (lives <= 0) {
+                    setTimeout(() => endGame(false), 1500);
+                    return;
+                }
+            }
+            
+            updateUI();
+            
+            // Show next button
+            setTimeout(() => {
+                nextButton.classList.add('show');
+            }, 1000);
+        }
+
+        // Move to the next level
+        function nextLevel() {
+            currentLevel++;
+            loadLevel();
+        }
+
+        // Update UI elements
+        function updateUI() {
+            currentLevelElement.textContent = currentLevel;
+            scoreElement.textContent = score;
+            livesElement.textContent = lives;
+        }
+
+        // End the game
+        function endGame(completed) {
+            gameContentElement.style.display = 'none';
+            gameOverElement.style.display = 'block';
+            finalScoreElement.textContent = score;
+            finalLevelElement.textContent = currentLevel;
+            
+            if (soundEnabled) {
+                playSound(completed ? 'win' : 'gameover');
+                if (completed) {
+                    speakWithAI(`Congratulations! You've completed all 100 levels with a score of ${score}!`);
+                } else {
+                    speakWithAI(`Game over! You reached level ${currentLevel} with a score of ${score}. Try again!`);
+                }
+            }
+        }
+
+        // Play sound effects
+        function playSound(type) {
+            if (!soundEnabled) return;
+            
+            // In a real implementation, you would play actual sound files
+            // For this example, we'll just log the sound that would be played
+            console.log(`Playing sound: ${type}`);
+            
+            // You could implement actual sounds like this:
+            /*
+            const audio = new Audio(`sounds/${type}.mp3`);
+            audio.play();
+            */
+        }
+
+        // Speak with AI voice
+        function speakWithAI(text) {
+            if (!soundEnabled) return;
+            
+            // Show AI voice indicator
+            aiVoiceIndicator.classList.add('active');
+            
+            // Use Web Speech API for text-to-speech
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.rate = 1.0;
+                utterance.pitch = 1.0;
+                utterance.volume = 0.8;
+                
+                utterance.onend = () => {
+                    aiVoiceIndicator.classList.remove('active');
+                };
+                
+                speechSynthesis.speak(utterance);
+            } else {
+                // Fallback if speech synthesis is not supported
+                console.log(`AI Voice: ${text}`);
+                setTimeout(() => {
+                    aiVoiceIndicator.classList.remove('active');
+                }, 2000);
+            }
+        }
+
+        // Toggle sound on/off
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            soundToggle.textContent = soundEnabled ? '🔊' : '🔇';
+            
+            if (soundEnabled) {
+                speakWithAI("Sound enabled.");
+            }
+        }
+
+        // Event listeners
+        nextButton.addEventListener('click', nextLevel);
+        restartButton.addEventListener('click', initGame);
+        soundToggle.addEventListener('click', toggleSound);
+
+        // Initialize the game when the page loads
+        window.addEventListener('load', initGame);
+    </script>
+</body>
+</html>
